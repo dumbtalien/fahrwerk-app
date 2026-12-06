@@ -139,7 +139,22 @@ input.invalid { border-color: var(--error); outline: 2px solid var(--error); }
 .last { color: var(--muted); font-size: 0.9rem; margin: 4px 0 0; }
 
 .status { color: var(--error); text-align: center; min-height: 1.2em; }
-.toast { color: var(--ok); text-align: center; font-weight: 600; }
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 600;
+  white-space: nowrap;
+  animation: toast 2.5s ease forwards;
+  pointer-events: none;
+}
+@keyframes toast { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
 
 .empty { text-align: center; padding: 48px 16px; color: var(--muted); }
 
@@ -174,5 +189,6 @@ input.invalid { border-color: var(--error); outline: 2px solid var(--error); }
 .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
 .row label { min-width: 7.5em; }
 .edit-element { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 12px; }
+.new-element { margin-top: 12px; }
 .form-error { color: var(--error); font-size: 0.9rem; margin: 4px 0; }
 .form-error:empty { display: none; }
