@@ -2,7 +2,7 @@
 // WICHTIG: Bei jeder Änderung an einer App-Datei CACHE hochzählen,
 // sonst sehen bestehende Installationen die neue Version nicht.
 
-const CACHE = 'fahrwerk-v1';
+const CACHE = 'fahrwerk-v2';
 
 const FILES = [
   './',
@@ -24,7 +24,10 @@ const FILES = [
 ];
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));
+  // cache: 'reload' umgeht den HTTP-Cache des Browsers, damit nie eine
+  // ältere Datei neben einem neuen sw.js im Cache landet.
+  const requests = FILES.map(url => new Request(url, { cache: 'reload' }));
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(requests)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', event => {

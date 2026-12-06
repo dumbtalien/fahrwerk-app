@@ -12,6 +12,9 @@ const root = document.getElementById('app');
 const loaded = load();
 let state = loaded.state;
 let loadError = loaded.error;
+// false, wenn gespeicherte Daten weder gelesen noch gesichert werden konnten:
+// dann wird nichts gespeichert, damit das Original erhalten bleibt.
+const canSave = loaded.canSave;
 let saveError = false;
 let flash = '';
 let showInstallHint = !isStandalone();
@@ -19,11 +22,13 @@ let showInstallHint = !isStandalone();
 /** Übernimmt einen neuen Zustand, speichert ihn und zeichnet neu. */
 function commit(next, message = '') {
   state = next;
-  try {
-    save(state);
-    saveError = false;
-  } catch {
-    saveError = true;
+  if (canSave) {
+    try {
+      save(state);
+      saveError = false;
+    } catch {
+      saveError = true;
+    }
   }
   flash = message;
   render();
@@ -97,7 +102,13 @@ const editActions = {
 
 function banners() {
   const list = [];
-  if (loadError === 'unreadable') {
+  if (!canSave) {
+    list.push(el('div', { class: 'banner warn', role: 'alert' },
+      loadError === 'unavailable'
+        ? 'Der Speicher des Browsers ist nicht verfügbar. Änderungen werden nicht gespeichert.'
+        : 'Gespeicherte Daten konnten nicht gelesen und nicht gesichert werden. Damit sie erhalten bleiben, wird nichts gespeichert. Ist der Speicher des iPhones voll?',
+    ));
+  } else if (loadError === 'unreadable') {
     list.push(el('div', { class: 'banner warn', role: 'alert' },
       'Gespeicherte Daten konnten nicht gelesen werden. Sie wurden gesichert und nicht überschrieben.',
       el('button', { type: 'button', class: 'icon', 'aria-label': 'Hinweis schließen', onClick: () => { loadError = null; render(); } }, '×'),

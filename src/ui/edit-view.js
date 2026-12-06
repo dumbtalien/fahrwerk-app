@@ -36,12 +36,19 @@ export function renderEdit(root, state, actions) {
 function bikeSection(bike, actions) {
   const nameInput = el('input', { type: 'text', class: 'wide-input', value: bike.name, 'aria-label': 'Name des Bikes' });
   const nameError = el('p', { class: 'form-error', role: 'alert' });
-  nameInput.addEventListener('change', () => {
+  // Umbenennen nur per Knopf/Enter: Ein automatisches Speichern beim Verlassen
+  // des Feldes würde den Bildschirm neu aufbauen und Eingaben in anderen
+  // Feldern samt dem nächsten Tipp verwerfen.
+  const renameForm = el('form', { class: 'row', onSubmit: event => {
+    event.preventDefault();
     nameError.textContent = actions.renameBike(bike.id, nameInput.value) ?? '';
-  });
+  } },
+    nameInput,
+    el('button', { class: 'button secondary small', type: 'submit' }, 'Umbenennen'),
+  );
 
   const section = el('section', { class: 'edit-bike' },
-    el('div', { class: 'row' }, nameInput),
+    renameForm,
     nameError,
     bike.elements.map(element => elementForm(bike, element, actions)),
   );
