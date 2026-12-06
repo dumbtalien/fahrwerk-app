@@ -1,6 +1,6 @@
 // Start der App: Zustand halten, speichern, Bildschirme anzeigen.
 
-import { load, save } from './storage.js';
+import { load, save, requestPersistence, isStandalone } from './storage.js';
 import * as model from './model.js';
 import { parsePsi, parseClicks } from './format.js';
 import { el } from './ui/dom.js';
@@ -14,6 +14,7 @@ let state = loaded.state;
 let loadError = loaded.error;
 let saveError = false;
 let flash = '';
+let showInstallHint = !isStandalone();
 
 /** Übernimmt einen neuen Zustand, speichert ihn und zeichnet neu. */
 function commit(next, message = '') {
@@ -102,6 +103,12 @@ function banners() {
       el('button', { type: 'button', class: 'icon', 'aria-label': 'Hinweis schließen', onClick: () => { loadError = null; render(); } }, '×'),
     ));
   }
+  if (showInstallHint) {
+    list.push(el('div', { class: 'banner info', role: 'note' },
+      'Für sicheres Speichern: Teilen → Zum Home-Bildschirm, und die App dann über das Symbol öffnen.',
+      el('button', { type: 'button', class: 'icon', 'aria-label': 'Hinweis schließen', onClick: () => { showInstallHint = false; render(); } }, '×'),
+    ));
+  }
   if (saveError) {
     list.push(el('div', { class: 'banner warn', role: 'alert' }, 'Speichern fehlgeschlagen. Ist der Speicher des iPhones voll?'));
   }
@@ -136,3 +143,10 @@ export function render() {
 
 window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
 render();
+
+requestPersistence();
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {
+    // Ohne Service Worker läuft die App trotzdem, nur nicht offline.
+  });
+}

@@ -167,6 +167,7 @@ input.invalid { border-color: var(--error); outline: 2px solid var(--error); }
   font-size: 0.9rem;
 }
 .banner.warn { background: var(--warn-bg); color: var(--warn-text); }
+.banner.info { background: var(--card); color: var(--muted); border-bottom: 1px solid var(--line); }
 .banner .icon { color: inherit; }
 
 /* Protokoll */
