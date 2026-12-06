@@ -1,0 +1,10 @@
+{
+  "name": "fahrwerk-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Web-App zum Speichern von Gabel- und Dämpfereinstellungen am Mountainbike",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/"
+  }
+}
